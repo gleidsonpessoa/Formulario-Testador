@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetAgent — Agente de Diagnóstico de Rede | Testador Oficial</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <main class="container">
+    <div class="header-bar"></div>
+
+    <header class="brand-header">
+      <!-- Logo SVG integrada (caso queira usar seu arquivo logo.png na mesma pasta, troque o <svg> por <img src="logo.png" alt="Logo NetAgent">) -->
+      <div class="logo-wrapper" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="19" stroke="#0ea5e9" stroke-width="2.5" stroke-dasharray="4 3" />
+          <path d="M12 26H17L20.5 17L25.5 31L29 22H36" stroke="#10b981" stroke-width="3" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <circle cx="36" cy="22" r="3" fill="#38bdf8" />
+        </svg>
+      </div>
+
+      <span class="badge-beta">Acesso Antecipado • Google Play</span>
+      <h1 class="app-title">NetAgent</h1>
+      <p class="app-subtitle">Agente de Diagnóstico de Rede</p>
+      <p class="app-tagline">
+        Auditoria completa de conectividade no Android: análise de espectro Wi-Fi (2.4 a 7 GHz), teste de velocidade ao
+        vivo, telemetria celular, ping host-a-host e emissão de relatórios técnicos.
+      </p>
+    </header>
+
+    <div class="content">
+      <p class="intro-text">
+        Olá! Estou prestes a lançar o <strong>NetAgent</strong> oficialmente na Google Play Store. Como possuo uma conta
+        de desenvolvedor pessoal, o Google exige um grupo fechado de <strong>20 testadores</strong> antes da liberação
+        pública.
+      </p>
+
+      <ul class="info-list">
+        <li class="info-item">
+          <strong>Como vai funcionar?</strong> Assim que você preencher este formulário, cadastrarei seu e-mail no
+          Google Play Console. Em seguida, enviarei o link oficial para você aceitar o convite e baixar o app direto
+          pela Play Store.
+        </li>
+      </ul>
+
+      <div class="golden-rule">
+        <strong>⚠️ A Regra de Ouro dos 14 dias:</strong>
+        Para o Google validar e liberar o aplicativo para o público geral, os 20 testadores precisam manter o app
+        instalado no celular e abri-lo diariamente ao longo de 14 dias consecutivos.
+      </div>
+
+      <p class="intro-text">
+        Se você puder assumir esse compromisso e apoiar o lançamento, informe abaixo o seu e-mail da Google Play Store.
+        Muito obrigado!
+      </p>
+
+      <form id="testerForm">
+        <div class="form-group">
+          <label for="email">E-mail da Google Play Store *</label>
+          <span class="hint">Use exatamente o e-mail Gmail cadastrado na Play Store do seu celular Android.</span>
+          <input type="email" id="email" name="email" placeholder="seuemail@gmail.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="nome">Seu nome ou apelido (Opcional)</label>
+          <span class="hint">Para facilitar na hora de te enviar o link pelo WhatsApp.</span>
+          <input type="text" id="nome" name="nome" placeholder="Ex: João Silva" />
+        </div>
+
+        <label class="checkbox-group">
+          <input type="checkbox" id="compromisso" name="compromisso" required />
+          <span>
+            Li e concordo com a Regra de Ouro: vou manter o aplicativo instalado e abri-lo diariamente por 14 dias
+            consecutivos. *
+          </span>
+        </label>
+
+        <button type="submit" id="submitBtn">Quero Participar dos Testes</button>
+      </form>
+
+      <div id="statusMessage" class="status-box" role="alert"></div>
+
+      <div class="footer-note">
+        NetAgent • Agente de Diagnóstico de Rede — Programa de Testes Fechados
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTSskyG4DuG4_jCl2dGNr5QXj3iboyRDzjzOENm-AHYQ8m8HpQD1nXqsUD9SNEr9rR/exec";
+
+    const form = document.getElementById("testerForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMessage = document.getElementById("statusMessage");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const emailInput = document.getElementById("email").value.trim().toLowerCase();
+      const nomeInput = document.getElementById("nome").value.trim();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Enviando inscrição...";
+      statusMessage.className = "status-box";
+      statusMessage.style.display = "none";
+
+      const payload = new URLSearchParams();
+      payload.append("email", emailInput);
+      payload.append("nome", nomeInput || "Não informado");
+      payload.append("compromisso", "Sim");
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: payload
+        });
+
+        if (!response.ok) {
+          throw new Error("Falha na comunicação com o servidor.");
+        }
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          form.reset();
+          form.style.display = "none";
+          showStatus(
+            "success",
+            "<strong>Obrigado pela inscrição!</strong> Em breve enviarei o link da Play Store no seu e-mail ou WhatsApp para darmos início aos 14 dias de teste. Conto com você!"
+          );
+        } else {
+          throw new Error(result.message || "Erro ao registrar dados.");
+        }
+      } catch (error) {
+        showStatus(
+          "error",
+          "Não foi possível concluir o envio agora. Verifique sua conexão e tente novamente."
+        );
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Quero Participar dos Testes";
+      }
+    });
+
+    function showStatus(type, htmlContent) {
+      statusMessage.className = `status-box ${type}`;
+      statusMessage.innerHTML = htmlContent;
+      statusMessage.style.display = "block";
+    }
+  </script>
+</body>
+
+</html>
